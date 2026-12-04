@@ -14,13 +14,13 @@
 
 // ===== Balance settings (same as the text version) =====
 const int SHAH_HP = 70, SHAH_VAJRA = 12;
-const int SANJAY_HP = 50, SANJAY_TRIDENT = 10;
+const int SANJAY_HP = 52, SANJAY_TRIDENT = 10;
 const int SANJAY_REGEN_AT = 20;
 const int DAMAGE_VARIANCE = 2;
 const int THUNDERBOLT_COST = 5;
 
 const int SCREEN_W = 960, SCREEN_H = 540;
-const float ACTION_TIME = 0.9f;   // seconds per attack animation (impact at the halfway point)
+const float ACTION_TIME = 0.9f; // seconds per attack animation (impact at the halfway point)
 const float REGEN_TIME = 1.1f;
 
 int randomInt(int lo, int hi)
@@ -114,18 +114,35 @@ public:
 };
 
 // ===================== Visual effects =====================
-struct FloatText { std::string text; Vector2 pos; Color color; float t; };
-struct Particle  { Vector2 pos, vel; Color color; float life, maxLife, size; };
-struct Slash     { Vector2 pos; Color color; bool twin; float t; };
+struct FloatText
+{
+    std::string text;
+    Vector2 pos;
+    Color color;
+    float t;
+};
+struct Particle
+{
+    Vector2 pos, vel;
+    Color color;
+    float life, maxLife, size;
+};
+struct Slash
+{
+    Vector2 pos;
+    Color color;
+    bool twin;
+    float t;
+};
 
 struct FighterAnim
 {
     Vector2 home;
-    float lunge = 0;  // 0..1 how far toward the enemy
-    float swing = 0;  // 0..1 weapon swing progress
-    float flash = 0;  // white hit flash
+    float lunge = 0; // 0..1 how far toward the enemy
+    float swing = 0; // 0..1 weapon swing progress
+    float flash = 0; // white hit flash
     float shake = 0;
-    float glow = 0;   // regen aura
+    float glow = 0; // regen aura
 };
 
 // ===================== Drawing helpers =====================
@@ -142,7 +159,11 @@ Color C(Color c) { return Mix(c, WHITE, gFlash * 0.85f); }
 Vector2 V(float x, float y) { return Vector2{x, y}; }
 Vector2 Add(Vector2 a, Vector2 b) { return V(a.x + b.x, a.y + b.y); }
 Vector2 Scale(Vector2 a, float s) { return V(a.x * s, a.y * s); }
-Vector2 Dir(float deg) { float r = deg * DEG2RAD; return V(cosf(r), sinf(r)); }
+Vector2 Dir(float deg)
+{
+    float r = deg * DEG2RAD;
+    return V(cosf(r), sinf(r));
+}
 float Lerp(float a, float b, float t) { return a + (b - a) * t; }
 float EaseOut(float t) { return 1 - (1 - t) * (1 - t); }
 
@@ -150,10 +171,15 @@ float EaseOut(float t) { return 1 - (1 - t) * (1 - t); }
 void Tri(Vector2 a, Vector2 b, Vector2 c, Color col)
 {
     float cross = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-    if (cross > 0) std::swap(b, c);
+    if (cross > 0)
+        std::swap(b, c);
     DrawTriangle(a, b, c, col);
 }
-void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color col) { Tri(a, b, c, col); Tri(a, c, d, col); }
+void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color col)
+{
+    Tri(a, b, c, col);
+    Tri(a, c, d, col);
+}
 
 void TextShadow(const char *s, int x, int y, int size, Color c)
 {
@@ -163,7 +189,12 @@ void TextShadow(const char *s, int x, int y, int size, Color c)
 void TextCentered(const char *s, int cx, int y, int size, Color c) { TextShadow(s, cx - MeasureText(s, size) / 2, y, size, c); }
 
 // ===================== Arena: open-air tournament stadium =====================
-struct CrowdDot { float x, y; Color color; float phase; };
+struct CrowdDot
+{
+    float x, y;
+    Color color;
+    float phase;
+};
 
 // Build the crowd once (fixed seed so it looks the same every frame)
 const std::vector<CrowdDot> &Crowd()
@@ -172,9 +203,9 @@ const std::vector<CrowdDot> &Crowd()
     if (dots.empty())
     {
         std::mt19937 rng(42);
-        auto rf = [&](float lo, float hi) { return std::uniform_real_distribution<float>(lo, hi)(rng); };
-        Color shirts[] = {{200, 80, 90, 255}, {90, 110, 200, 255}, {230, 210, 120, 255}, {240, 240, 240, 255},
-                          {120, 180, 120, 255}, {170, 90, 170, 255}, {230, 140, 70, 255}, {80, 60, 90, 255}};
+        auto rf = [&](float lo, float hi)
+        { return std::uniform_real_distribution<float>(lo, hi)(rng); };
+        Color shirts[] = {{200, 80, 90, 255}, {90, 110, 200, 255}, {230, 210, 120, 255}, {240, 240, 240, 255}, {120, 180, 120, 255}, {170, 90, 170, 255}, {230, 140, 70, 255}, {80, 60, 90, 255}};
         for (int i = 0; i < 2600; i++)
         {
             float y = rf(96, 326);
@@ -182,7 +213,8 @@ const std::vector<CrowdDot> &Crowd()
             float x = rf(0, SCREEN_W);
             float curve = powf((x - SCREEN_W / 2.0f) / (SCREEN_W / 2.0f), 2) * 18;
             y -= curve;
-            if (y < 92) continue;
+            if (y < 92)
+                continue;
             Color c = shirts[(int)rf(0, 8)];
             // Blend toward the stand color so the crowd reads as one mass; upper stands are in shadow
             c = Mix(c, y < 200 ? Color{70, 60, 110, 255} : Color{130, 75, 95, 255}, y < 200 ? 0.6f : 0.4f);
@@ -257,7 +289,8 @@ void DrawArena(float time, float hype)
 
     // Front wall around the floor
     DrawRectangleGradientV(0, 330, SCREEN_W, 42, Color{170, 120, 135, 255}, Color{140, 95, 110, 255});
-    for (int i = 0; i <= 12; i++) DrawLineEx(V(i * 80.0f, 330), V(i * 80.0f, 372), 2, Color{110, 70, 85, 255});
+    for (int i = 0; i <= 12; i++)
+        DrawLineEx(V(i * 80.0f, 330), V(i * 80.0f, 372), 2, Color{110, 70, 85, 255});
     DrawRectangle(0, 330, SCREEN_W, 3, Color{200, 160, 170, 255});
 
     // Tiled fighting floor with perspective grid
@@ -266,7 +299,8 @@ void DrawArena(float time, float hype)
     for (int i = -14; i <= 14; i++)
         DrawLineEx(V(480 + i * 50.0f, 372), V(480 + i * 150.0f, 540), 2, grid);
     float rows[] = {380, 392, 408, 428, 454, 486, 524};
-    for (float y : rows) DrawLineEx(V(0, y), V((float)SCREEN_W, y), 2, grid);
+    for (float y : rows)
+        DrawLineEx(V(0, y), V((float)SCREEN_W, y), 2, grid);
     // Soft shadow where the wall meets the floor
     DrawRectangleGradientV(0, 372, SCREEN_W, 16, Fade(BLACK, 0.25f), Fade(BLACK, 0));
 }
@@ -323,7 +357,8 @@ void DrawElephant(float x, float y, float time)
     DrawEllipse((int)x, (int)y - 62, 62, 40, hide);
     DrawRectangleRounded(Rectangle{x - 40, y - 100, 66, 34}, 0.3f, 6, Color{170, 40, 60, 255}); // saddle blanket
     DrawRectangle((int)x - 40, (int)y - 72, 66, 5, gold);
-    for (int i = 0; i < 6; i++) DrawCircle((int)x - 34 + i * 11, (int)y - 64, 3, gold);
+    for (int i = 0; i < 6; i++)
+        DrawCircle((int)x - 34 + i * 11, (int)y - 64, 3, gold);
     float earFlap = sinf(time * 2.2f) * 4;
     Vector2 head = V(x + 52, y - 82);
     DrawEllipse((int)head.x - 12, (int)head.y + 2, 20 + earFlap, 28, shade); // ear
@@ -338,11 +373,12 @@ void DrawElephant(float x, float y, float time)
         prev = next;
     }
     DrawLineEx(V(head.x + 14, head.y + 16), V(head.x + 30, head.y + 30), 5, WHITE); // tusk
-    DrawCircle((int)head.x + 12, (int)head.y - 4, 3, Color{60, 80, 160, 255});    // eye
+    DrawCircle((int)head.x + 12, (int)head.y - 4, 3, Color{60, 80, 160, 255});      // eye
     // Jeweled headdress
     Tri(V(head.x - 14, head.y - 22), V(head.x + 18, head.y - 22), V(head.x + 2, head.y + 6), gold);
     DrawCircle((int)head.x + 2, (int)head.y - 10, 5, Color{40, 90, 200, 255});
-    for (int i = 0; i < 5; i++) DrawCircle((int)head.x - 10 + i * 7, (int)head.y - 24, 2.5f, WHITE);
+    for (int i = 0; i < 5; i++)
+        DrawCircle((int)head.x - 10 + i * 7, (int)head.y - 24, 2.5f, WHITE);
 }
 
 // Shah Rukh as Indra: golden skin, jeweled crown, radiant halo, pearls, blue dhoti, cape, vajra and conch
@@ -443,16 +479,16 @@ void DrawDog(float x, float y, float time)
     Color fur = {30, 28, 32, 255};
     DrawEllipse((int)x, (int)y + 3, 36, 8, Fade(BLACK, 0.3f));
     float wag = sinf(time * 8) * 10;
-    DrawLineEx(V(x + 26, y - 28), V(x + 44, y - 46 + wag), 6, fur);  // tail
-    DrawEllipse((int)x + 8, (int)y - 26, 26, 16, fur);               // body
-    DrawLineEx(V(x + 22, y - 18), V(x + 24, y), 7, fur);             // back leg
-    DrawLineEx(V(x - 12, y - 34), V(x - 14, y), 7, fur);             // front legs
+    DrawLineEx(V(x + 26, y - 28), V(x + 44, y - 46 + wag), 6, fur); // tail
+    DrawEllipse((int)x + 8, (int)y - 26, 26, 16, fur);              // body
+    DrawLineEx(V(x + 22, y - 18), V(x + 24, y), 7, fur);            // back leg
+    DrawLineEx(V(x - 12, y - 34), V(x - 14, y), 7, fur);            // front legs
     DrawLineEx(V(x - 4, y - 30), V(x - 4, y), 7, fur);
-    DrawCircle((int)x - 16, (int)y - 50, 12, fur);                   // head
-    DrawEllipse((int)x - 28, (int)y - 46, 9, 6, fur);                // snout
+    DrawCircle((int)x - 16, (int)y - 50, 12, fur);    // head
+    DrawEllipse((int)x - 28, (int)y - 46, 9, 6, fur); // snout
     DrawCircle((int)x - 35, (int)y - 47, 2.5f, Color{10, 10, 10, 255});
-    Tri(V(x - 12, y - 60), V(x - 4, y - 58), V(x - 6, y - 72), fur); // ear
-    DrawCircle((int)x - 19, (int)y - 53, 2, Color{230, 190, 80, 255}); // eye glint
+    Tri(V(x - 12, y - 60), V(x - 4, y - 58), V(x - 6, y - 72), fur);              // ear
+    DrawCircle((int)x - 19, (int)y - 53, 2, Color{230, 190, 80, 255});            // eye glint
     DrawLineEx(V(x - 22, y - 40), V(x - 6, y - 42), 3, Color{220, 180, 60, 255}); // gold collar
 }
 
@@ -575,13 +611,19 @@ void DrawSanjay(const FighterAnim &a, float time)
 }
 
 // ===================== UI =====================
-struct Button { Rectangle rect; const char *label; bool enabled; };
+struct Button
+{
+    Rectangle rect;
+    const char *label;
+    bool enabled;
+};
 
 bool DrawButton(const Button &b, Color base)
 {
     Vector2 m = GetMousePosition();
     bool hover = b.enabled && CheckCollisionPointRec(m, b.rect);
-    Color fill = !b.enabled ? Color{70, 70, 75, 220} : hover ? Mix(base, WHITE, 0.25f) : base;
+    Color fill = !b.enabled ? Color{70, 70, 75, 220} : hover ? Mix(base, WHITE, 0.25f)
+                                                             : base;
     DrawRectangleRounded(Rectangle{b.rect.x + 3, b.rect.y + 4, b.rect.width, b.rect.height}, 0.25f, 6, Fade(BLACK, 0.4f));
     DrawRectangleRounded(b.rect, 0.25f, 6, fill);
     DrawRectangleLinesEx(b.rect, 2, Fade(WHITE, b.enabled ? 0.5f : 0.15f));
@@ -603,8 +645,10 @@ void DrawHealthPanel(int x, int y, const Fighter &f, Color barColor, const char 
     DrawRectangleRec(bar, Color{40, 20, 20, 255});
     Rectangle fill = bar;
     fill.width *= std::clamp(pct, 0.0f, 1.0f);
-    if (alignRight) fill.x = bar.x + bar.width - fill.width;
-    Color c = pct > 0.5f ? barColor : pct > 0.25f ? Color{230, 180, 50, 255} : Color{220, 60, 50, 255};
+    if (alignRight)
+        fill.x = bar.x + bar.width - fill.width;
+    Color c = pct > 0.5f ? barColor : pct > 0.25f ? Color{230, 180, 50, 255}
+                                                  : Color{220, 60, 50, 255};
     DrawRectangleRec(fill, c);
     DrawRectangleLinesEx(bar, 2, Fade(WHITE, 0.6f));
 
@@ -616,9 +660,27 @@ void DrawHealthPanel(int x, int y, const Fighter &f, Color barColor, const char 
 }
 
 // ===================== Game state =====================
-enum class State { CallCoin, Flipping, CoinResult, Choose, Animating, GameOver };
-enum class ActionType { ShahAttack, SanjayAttack, SanjayRegen };
-struct Action { ActionType type; float t = 0; bool impactDone = false; };
+enum class State
+{
+    CallCoin,
+    Flipping,
+    CoinResult,
+    Choose,
+    Animating,
+    GameOver
+};
+enum class ActionType
+{
+    ShahAttack,
+    SanjayAttack,
+    SanjayRegen
+};
+struct Action
+{
+    ActionType type;
+    float t = 0;
+    bool impactDone = false;
+};
 
 struct Game
 {
@@ -631,7 +693,8 @@ struct Game
     std::vector<Particle> particles;
     std::vector<Slash> slashes;
     std::deque<std::string> log;
-    float time = 0, stateTime = 0, screenShake = 0, hype = 0, lightning = 0; Vector2 lightningAt = {0, 0}; // hype: how excited the crowd is
+    float time = 0, stateTime = 0, screenShake = 0, hype = 0, lightning = 0;
+    Vector2 lightningAt = {0, 0}; // hype: how excited the crowd is
     int turn = 0;
     bool calledHeads = true, landedHeads = true, shahGoesFirst = true, thunderboltThisTurn = false, shahWon = false;
 
@@ -645,18 +708,27 @@ struct Game
         shahAnim.home = V(250, 420);
         sanjayAnim = FighterAnim();
         sanjayAnim.home = V(710, 420);
-        actions.clear(); floats.clear(); particles.clear(); slashes.clear(); log.clear();
+        actions.clear();
+        floats.clear();
+        particles.clear();
+        slashes.clear();
+        log.clear();
         turn = 0;
         thunderboltThisTurn = false;
         setState(State::CallCoin);
         addLog("Call the coin toss to decide who strikes first!");
     }
 
-    void setState(State s) { state = s; stateTime = 0; }
+    void setState(State s)
+    {
+        state = s;
+        stateTime = 0;
+    }
     void addLog(const std::string &s)
     {
         log.push_back(s);
-        while (log.size() > 3) log.pop_front();
+        while (log.size() > 3)
+            log.pop_front();
     }
 
     Vector2 chest(const FighterAnim &a, bool isShah) const
@@ -683,7 +755,6 @@ struct Game
         landedHeads = randomInt(0, 1) == 0;
         shahGoesFirst = (landedHeads == calledHeads);
         setState(State::Flipping);
-
     }
 
     void chooseAttack(bool thunderbolt)
@@ -693,9 +764,18 @@ struct Game
         shah.readyThunderbolt(thunderbolt);
         bool shahFirst = thunderbolt || shahGoesFirst;
         addLog("--- Turn " + std::to_string(turn) + " ---");
-        if (thunderbolt && !shahGoesFirst) addLog("The THUNDERBOLT gives Shah Rukh priority!");
-        if (shahFirst) { actions.push_back({ActionType::ShahAttack}); actions.push_back({ActionType::SanjayAttack}); }
-        else           { actions.push_back({ActionType::SanjayAttack}); actions.push_back({ActionType::ShahAttack}); }
+        if (thunderbolt && !shahGoesFirst)
+            addLog("The THUNDERBOLT gives Shah Rukh priority!");
+        if (shahFirst)
+        {
+            actions.push_back({ActionType::ShahAttack});
+            actions.push_back({ActionType::SanjayAttack});
+        }
+        else
+        {
+            actions.push_back({ActionType::SanjayAttack});
+            actions.push_back({ActionType::ShahAttack});
+        }
         setState(State::Animating);
     }
 
@@ -707,7 +787,8 @@ struct Game
             bool bolt = shah.isThunderboltReady();
             int dmg = shah.attack(sanjay);
             Vector2 hit = chest(sanjayAnim, false);
-            sanjayAnim.flash = 1; sanjayAnim.shake = 1;
+            sanjayAnim.flash = 1;
+            sanjayAnim.shake = 1;
             hype = std::max(hype, bolt ? 1.0f : 0.5f);
             slashes.push_back({hit, bolt ? Color{170, 210, 255, 255} : Color{255, 230, 150, 255}, bolt, 0});
             spawnSparks(hit, bolt ? Color{180, 220, 255, 255} : Color{255, 230, 160, 255}, bolt ? 40 : 18, bolt ? 440 : 300);
@@ -715,29 +796,29 @@ struct Game
             if (bolt)
             {
                 screenShake = 1;
-                lightning = 0.35f; lightningAt = hit;
+                lightning = 0.35f;
+                lightningAt = hit;
                 floatText("-" + std::to_string(THUNDERBOLT_COST), V(chest(shahAnim, true).x, chest(shahAnim, true).y - 60), Color{255, 170, 60, 255});
                 addLog("Shah Rukh hurls a THUNDERBOLT for " + std::to_string(dmg) + "! (costs " + std::to_string(THUNDERBOLT_COST) + " HP)");
-
             }
             else
             {
                 addLog("Shah Rukh strikes Sanjay with his vajra for " + std::to_string(dmg) + " damage.");
-
             }
         }
         else if (act.type == ActionType::SanjayAttack)
         {
-            if (!sanjay.isAlive()) return;
+            if (!sanjay.isAlive())
+                return;
             int dmg = sanjay.attack(shah);
             Vector2 hit = chest(shahAnim, true);
-            shahAnim.flash = 1; shahAnim.shake = 1;
+            shahAnim.flash = 1;
+            shahAnim.shake = 1;
             hype = std::max(hype, 0.5f);
             slashes.push_back({hit, Color{255, 120, 90, 255}, false, 0});
             spawnSparks(hit, Color{255, 150, 90, 255}, 20, 320);
             floatText("-" + std::to_string(dmg), V(hit.x, hit.y - 40), Color{255, 90, 80, 255});
             addLog("Sanjay strikes Shah Rukh with his trident for " + std::to_string(dmg) + ".");
-
         }
         else // regeneration
         {
@@ -753,7 +834,6 @@ struct Game
             }
             floatText("+" + std::to_string(amount), V(at.x, at.y - 50), Color{120, 255, 140, 255});
             addLog("Sanjay REGENERATES " + std::to_string(amount) + " HP!");
-
         }
     }
 
@@ -762,12 +842,18 @@ struct Game
     {
         if (act.type == ActionType::ShahAttack)
         {
-            if (sanjay.shouldRegenerate()) { actions.push_front({ActionType::SanjayRegen}); return; }
-            if (sanjay.isDefeated()) endBattle(true);
+            if (sanjay.shouldRegenerate())
+            {
+                actions.push_front({ActionType::SanjayRegen});
+                return;
+            }
+            if (sanjay.isDefeated())
+                endBattle(true);
         }
         else if (act.type == ActionType::SanjayAttack)
         {
-            if (!shah.isAlive()) endBattle(false);
+            if (!shah.isAlive())
+                endBattle(false);
         }
     }
 
@@ -777,7 +863,6 @@ struct Game
         actions.clear();
         addLog(shahWins ? "Sanjay has been defeated!" : "Shah Rukh has been defeated!");
         setState(State::GameOver);
-
     }
 
     // ----- Per-frame update -----
@@ -788,8 +873,10 @@ struct Game
 
         if (state == State::CallCoin)
         {
-            if (IsKeyPressed(KEY_H)) callCoin(true);
-            else if (IsKeyPressed(KEY_T)) callCoin(false);
+            if (IsKeyPressed(KEY_H))
+                callCoin(true);
+            else if (IsKeyPressed(KEY_T))
+                callCoin(false);
         }
         else if (state == State::Flipping && stateTime > 1.6f)
         {
@@ -799,16 +886,20 @@ struct Game
         }
         else if (state == State::CoinResult)
         {
-            if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE)) setState(State::Choose);
+            if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE))
+                setState(State::Choose);
         }
         else if (state == State::Choose)
         {
-            if (IsKeyPressed(KEY_A)) chooseAttack(false);
-            else if (IsKeyPressed(KEY_D) && shah.canUseThunderbolt()) chooseAttack(true);
+            if (IsKeyPressed(KEY_A))
+                chooseAttack(false);
+            else if (IsKeyPressed(KEY_D) && shah.canUseThunderbolt())
+                chooseAttack(true);
         }
         else if (state == State::Animating)
         {
-            if (actions.empty()) setState(State::Choose);
+            if (actions.empty())
+                setState(State::Choose);
             else
             {
                 Action &act = actions.front();
@@ -825,20 +916,29 @@ struct Game
                     who.swing = canAct ? std::clamp((p - 0.25f) / 0.3f, 0.0f, 1.0f) * (p < 0.8f ? 1.0f : (1 - p) / 0.2f) : 0;
                 }
                 float impactAt = act.type == ActionType::SanjayRegen ? 0.25f : 0.5f;
-                if (!act.impactDone && p >= impactAt) { act.impactDone = true; impact(act); }
+                if (!act.impactDone && p >= impactAt)
+                {
+                    act.impactDone = true;
+                    impact(act);
+                }
                 if (p >= 1)
                 {
                     Action done = act;
                     actions.pop_front();
                     shahAnim.lunge = sanjayAnim.lunge = shahAnim.swing = sanjayAnim.swing = 0;
                     finishAction(done);
-                    if (state == State::Animating && actions.empty()) { thunderboltThisTurn = false; setState(State::Choose); }
+                    if (state == State::Animating && actions.empty())
+                    {
+                        thunderboltThisTurn = false;
+                        setState(State::Choose);
+                    }
                 }
             }
         }
         else if (state == State::GameOver)
         {
-            if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE)) reset();
+            if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE))
+                reset();
         }
 
         // Decay effects
@@ -854,12 +954,28 @@ struct Game
         for (Fighter *f : {(Fighter *)&shah, (Fighter *)&sanjay})
             f->shownHealth += (f->getHealth() - f->shownHealth) * std::min(1.0f, dt * 6);
 
-        for (auto &f : floats) { f.t += dt; f.pos.y -= 45 * dt; }
-        floats.erase(std::remove_if(floats.begin(), floats.end(), [](const FloatText &f) { return f.t > 1.2f; }), floats.end());
-        for (auto &p : particles) { p.life -= dt; p.pos = Add(p.pos, Scale(p.vel, dt)); p.vel.y += 300 * dt; }
-        particles.erase(std::remove_if(particles.begin(), particles.end(), [](const Particle &p) { return p.life <= 0; }), particles.end());
-        for (auto &s : slashes) s.t += dt;
-        slashes.erase(std::remove_if(slashes.begin(), slashes.end(), [](const Slash &s) { return s.t > 0.35f; }), slashes.end());
+        for (auto &f : floats)
+        {
+            f.t += dt;
+            f.pos.y -= 45 * dt;
+        }
+        floats.erase(std::remove_if(floats.begin(), floats.end(), [](const FloatText &f)
+                                    { return f.t > 1.2f; }),
+                     floats.end());
+        for (auto &p : particles)
+        {
+            p.life -= dt;
+            p.pos = Add(p.pos, Scale(p.vel, dt));
+            p.vel.y += 300 * dt;
+        }
+        particles.erase(std::remove_if(particles.begin(), particles.end(), [](const Particle &p)
+                                       { return p.life <= 0; }),
+                        particles.end());
+        for (auto &s : slashes)
+            s.t += dt;
+        slashes.erase(std::remove_if(slashes.begin(), slashes.end(), [](const Slash &s)
+                                     { return s.t > 0.35f; }),
+                      slashes.end());
     }
 
     // ----- Drawing -----
@@ -870,8 +986,16 @@ struct Game
         // Draw the attacker last so it appears in front
         bool shahInFront = !actions.empty() && actions.front().type == ActionType::ShahAttack;
         bool thunderboltPose = thunderboltThisTurn;
-        if (shahInFront) { DrawSanjay(sanjayAnim, time); DrawShahRukh(shahAnim, time, thunderboltPose); }
-        else             { DrawShahRukh(shahAnim, time, thunderboltPose); DrawSanjay(sanjayAnim, time); }
+        if (shahInFront)
+        {
+            DrawSanjay(sanjayAnim, time);
+            DrawShahRukh(shahAnim, time, thunderboltPose);
+        }
+        else
+        {
+            DrawShahRukh(shahAnim, time, thunderboltPose);
+            DrawSanjay(sanjayAnim, time);
+        }
 
         // Indra's lightning strikes the target on a Thunderbolt hit
         if (lightning > 0)
@@ -894,9 +1018,11 @@ struct Game
             float p = s.t / 0.35f, alpha = 1 - p;
             float r = 50 + p * 30;
             DrawRing(s.pos, r - 6, r, -60 + p * 40, 60 + p * 40, 24, Fade(s.color, alpha));
-            if (s.twin) DrawRing(V(s.pos.x, s.pos.y + 18), r - 5, r + 10, 120 + p * 40, 240 + p * 40, 24, Fade(s.color, alpha));
+            if (s.twin)
+                DrawRing(V(s.pos.x, s.pos.y + 18), r - 5, r + 10, 120 + p * 40, 240 + p * 40, 24, Fade(s.color, alpha));
         }
-        for (auto &p : particles) DrawCircleV(p.pos, p.size * (p.life / p.maxLife), Fade(p.color, p.life / p.maxLife));
+        for (auto &p : particles)
+            DrawCircleV(p.pos, p.size * (p.life / p.maxLife), Fade(p.color, p.life / p.maxLife));
         for (auto &f : floats)
         {
             float alpha = f.t < 0.9f ? 1 : 1 - (f.t - 0.9f) / 0.3f;
@@ -911,7 +1037,8 @@ struct Game
         std::string regenInfo = "Regen: " + std::to_string(sanjay.getRegens());
         DrawHealthPanel(16, 14, shah, Color{70, 200, 120, 255}, boltInfo.c_str(), false);
         DrawHealthPanel(SCREEN_W - 316, 14, sanjay, Color{70, 200, 120, 255}, regenInfo.c_str(), true);
-        if (turn > 0) TextCentered(("TURN " + std::to_string(turn)).c_str(), SCREEN_W / 2, 22, 28, Color{255, 230, 160, 255});
+        if (turn > 0)
+            TextCentered(("TURN " + std::to_string(turn)).c_str(), SCREEN_W / 2, 22, 28, Color{255, 230, 160, 255});
 
         // Battle log
         DrawRectangleRounded(Rectangle{16, 446, 560, 80}, 0.15f, 6, Fade(BLACK, 0.6f));
@@ -925,9 +1052,10 @@ struct Game
             DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(BLACK, 0.35f));
             TextCentered("SANJAY  vs  SHAH RUKH", SCREEN_W / 2, 130, 52, Color{255, 220, 140, 255});
             TextCentered("You are Shah Rukh. Call the coin toss!", SCREEN_W / 2, 196, 22, WHITE);
-            if (DrawButton({{600, 452, 160, 64}, "HEADS (H)", true}, Color{60, 120, 190, 255})) callCoin(true);
-            if (DrawButton({{776, 452, 160, 64}, "TAILS (T)", true}, Color{60, 120, 190, 255})) callCoin(false);
-
+            if (DrawButton({{600, 452, 160, 64}, "HEADS (H)", true}, Color{60, 120, 190, 255}))
+                callCoin(true);
+            if (DrawButton({{776, 452, 160, 64}, "TAILS (T)", true}, Color{60, 120, 190, 255}))
+                callCoin(false);
         }
         else if (state == State::Flipping || state == State::CoinResult)
         {
@@ -940,22 +1068,26 @@ struct Game
             if (state == State::CoinResult || spin > 0.6f)
             {
                 const char *face = (state == State::CoinResult ? landedHeads : (int)(stateTime * 4) % 2 == 0) ? "H" : "T";
-                if (spin > 0.6f) TextCentered(face, SCREEN_W / 2, (int)cy - 18, 38, Color{120, 80, 20, 255});
+                if (spin > 0.6f)
+                    TextCentered(face, SCREEN_W / 2, (int)cy - 18, 38, Color{120, 80, 20, 255});
             }
             if (state == State::CoinResult)
             {
                 TextCentered(shahGoesFirst ? "You called it! Shah Rukh strikes first." : "Wrong call! Sanjay strikes first.",
                              SCREEN_W / 2, 290, 26, WHITE);
-                if (DrawButton({{690, 452, 246, 64}, "FIGHT! (Enter)", true}, Color{190, 70, 50, 255})) setState(State::Choose);
+                if (DrawButton({{690, 452, 246, 64}, "FIGHT! (Enter)", true}, Color{190, 70, 50, 255}))
+                    setState(State::Choose);
             }
         }
         else if (state == State::Choose)
         {
-            if (DrawButton({{592, 452, 150, 64}, "ATTACK (A)", true}, Color{190, 70, 50, 255})) chooseAttack(false);
-            if (DrawButton({{752, 452, 192, 64}, "THUNDERBOLT (D)", shah.canUseThunderbolt()}, Color{200, 150, 40, 255})) chooseAttack(true);
+            if (DrawButton({{592, 452, 150, 64}, "ATTACK (A)", true}, Color{190, 70, 50, 255}))
+                chooseAttack(false);
+            if (DrawButton({{752, 452, 192, 64}, "THUNDERBOLT (D)", shah.canUseThunderbolt()}, Color{200, 150, 40, 255}))
+                chooseAttack(true);
             const char *hint = shah.getThunderboltUses() > 0 ? (shah.canUseThunderbolt() ? "Thunderbolt: 2x damage, costs 5 HP, strikes first"
-                                                                             : "Too hurt to call the Thunderbolt!")
-                                                      : "Thunderbolt used. Keep fighting!";
+                                                                                         : "Too hurt to call the Thunderbolt!")
+                                                             : "Thunderbolt used. Keep fighting!";
             TextCentered(hint, 768, 426, 15, Color{255, 230, 170, 255});
         }
         else if (state == State::GameOver)
@@ -965,7 +1097,8 @@ struct Game
             const char *msg = shahWon ? "SHAH RUKH WINS!" : "SANJAY WINS!";
             TextCentered(msg, SCREEN_W / 2, 170, 64, Fade(shahWon ? Color{120, 200, 255, 255} : Color{255, 120, 100, 255}, a));
             TextCentered(("Battle lasted " + std::to_string(turn) + " turns").c_str(), SCREEN_W / 2, 250, 24, Fade(WHITE, a));
-            if (DrawButton({{690, 452, 246, 64}, "PLAY AGAIN (Enter)", true}, Color{60, 140, 90, 255})) reset();
+            if (DrawButton({{690, 452, 246, 64}, "PLAY AGAIN (Enter)", true}, Color{60, 140, 90, 255}))
+                reset();
         }
     }
 };
@@ -997,7 +1130,8 @@ int main()
     emscripten_set_main_loop(UpdateDrawFrame, 0, 1);
 #else
     SetTargetFPS(60);
-    while (!WindowShouldClose()) UpdateDrawFrame();
+    while (!WindowShouldClose())
+        UpdateDrawFrame();
 #endif
     delete game;
     CloseWindow();
