@@ -14,7 +14,7 @@
 
 // ===== Balance settings (same as the text version) =====
 const int SHAH_HP = 70, SHAH_VAJRA = 12;
-const int SANJAY_HP = 52, SANJAY_TRIDENT = 10;
+const int SANJAY_HP = 54, SANJAY_TRIDENT = 10;
 const int SANJAY_REGEN_AT = 20;
 const int DAMAGE_VARIANCE = 2;
 const int THUNDERBOLT_COST = 5;
