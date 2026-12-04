@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play | Deb Bhaumik</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <nav>
+      <a href="index.html" class="logo">Deb Bhaumik</a>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="level-design.html">Level Design</a></li>
+        <li><a href="game-design.html">Game Design</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="play.html" class="active">Play</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Play</h1>
+    <p class="intro">Small games I've built, playable right in the browser.</p>
+
+    <!--
+      TO EMBED A C++ GAME:
+      Browsers can't run C++ directly, so compile it to WebAssembly with Emscripten:
+        emcc main.cpp -o index.html -s USE_SDL=2
+      That produces index.html + index.js + index.wasm.
+      Put all three in games/my-game/ and point the iframe below at games/my-game/index.html.
+
+    <h2>My First Game</h2>
+    <p class="intro">Arrow keys to move.</p>
+    <iframe class="game-frame" src="games/my-game/index.html" title="My First Game"></iframe>
+    -->
+
+    <h2>Sanjay vs Shah Rukh</h2>
+    <p class="intro">A turn-based C++ battle game built with object-oriented design (inheritance, virtual functions, polymorphism).
+      You play as Shah Rukh: decide when to use your one-time Dual Swords attack before Sanjay regenerates.
+      Compiled to WebAssembly so it runs right in the browser.</p>
+    <iframe class="game-frame" src="games/sanjay-vs-shahrukh/index.html" title="Sanjay vs Shah Rukh"></iframe>
+    <p><a href="games/sanjay-vs-shahrukh/sanjay-vs-shahrukh.cpp" target="_blank">View the C++ source</a></p>
+  </main>
+
+  <footer>&copy; 2026 Deb Bhaumik</footer>
+
+</body>
+</html>
